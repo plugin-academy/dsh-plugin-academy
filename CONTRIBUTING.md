@@ -12,9 +12,9 @@ Preserve the package identity, profile-backed registry, internal
 providers, Add/Added states, canonical duplicates, removal, localization, and
 the released DSH client factory contract. Do not add a separate source database.
 
-Keep `icon.svg` in sync with the Plugin Academy website's
-`src/favicon.svg`. The plugin package and tab both use the local copy, so the
-logo is available even when the website is offline.
+Use the repository's [icon.svg](./icon.svg) for the plugin logo. The plugin
+package and tab both use this local file, so the logo is available even when
+the website is offline.
 
 ## npm releases
 

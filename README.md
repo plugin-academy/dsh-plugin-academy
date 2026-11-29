@@ -1,7 +1,10 @@
 # Plugin Academy for DeepSeek Harness
 
-Find plugin indexes from [Plugin Academy](https://plugin.academy) or another
-catalog, then add the ones you want to browse in Harness's **Discover** tab.
+Learn to build plugins with [Plugin Academy](https://plugin.academy) and your
+Harness agents. Use Academy MCP for lessons, curriculum updates, and private
+learning progress, and discover plugin indexes in Harness's **Discover** tab.
+
+The plugin uses the repository's [icon.svg](./icon.svg) logo.
 
 ## Install
 
@@ -17,6 +20,9 @@ Replace `<profile>` with your profile name. Restart Harness and open
 **Experimental plugins** to add or remove sources.
 
 ## Find and add an index
+
+The learning overview stays at the top of **Plugin Academy**. Catalog settings,
+**Add by URL**, and refresh actions live beside **Browse Plugin Indexes** below it.
 
 **Browse Plugin Indexes** separates Academy, Community, and Official
 collections. Each card shows how many plugins the publisher lists. An
@@ -48,6 +54,58 @@ To browse a catalog again, uncheck the option, choose a catalog URL, and save.
 The [default catalog](https://plugin.academy/catalogs/dsh/catalog.json) lists
 indexes; it is not itself an index for **Add by URL**. Catalog URLs use HTTPS
 (loopback HTTP is allowed for development).
+
+## Connect Academy MCP tools
+
+Open **Plugins → Plugin Academy** and use the Academy connection panel.
+Choose **Connect**, then open the authorization link. Sign in with Google on
+`plugin.academy`, review the curriculum and progress permissions, and approve.
+The plugin registers Academy tools with Harness after authorization succeeds.
+Catalog browsing does not require this connection.
+
+**Learn with your agents** explains learning paths, private progress, and
+curriculum updates. Use **Copy prompt** to copy a suggested learning request,
+then paste it into a Harness conversation. Copying does not invoke MCP tools or
+change progress. Agents should save progress only when you request it.
+**Browse Academy lessons** opens the public website without requiring MCP.
+Expand **Explore the learning MCP tools** for the underlying tool names.
+
+The panel shows one account action at a time: **Connect** starts or retries
+sign-in; **Disconnect MCP** cancels an available sign-in link, resets a failed
+connection, or removes a connected account.
+
+Web profiles return through a public, data-free landing page before using
+Harness's authenticated callback API. This preserves Harness's Strict browser
+cookie without putting its launch token in an OAuth redirect. Desktop profiles
+use a temporary, browser-bound loopback callback on `127.0.0.1`; return to Harness
+when the browser confirms connection.
+
+Account and catalog requests use Harness's selected fetch carrier or Desktop's
+authenticated custom-protocol proxy. Desktop explicitly selects the loopback
+callback even when its proxy omits Origin. The MCP API accepts these native
+requests only after Harness admits an authenticated owner; browser Origin
+checks and JSON-only account actions remain enforced. After updating a local
+plugin build, restart Harness to reload both its host and client bundles.
+If checking the connection fails, the panel reports the HTTP or response error
+and stops the loading indicator; **Check Connection** retries it.
+
+Access and refresh tokens, client registration, and PKCE state remain in
+Harness's protected credential store. SDK discovery state omits absent optional
+fields so saved grants satisfy the store's JSON-only contract. They are not exposed to browser storage
+or the model. Refreshes are serialized with credential updates, and saved grants
+restore when the plugin restarts. The native MCP tool adapter handles results
+and cancellation; this connector supplies browser OAuth because the native MCP
+manager does not yet provide it.
+
+**Disconnect** removes local credentials and tools and requests server
+revocation. If revocation fails, the panel reports it: use
+[Connected MCP apps](https://plugin.academy/oauth/connections) to revoke the grant.
+Website sign-out alone does not disconnect MCP.
+
+The default endpoint is `https://mcp.plugin.academy/mcp`. The optional `mcpUrl`
+configuration, then `DSH_PLUGIN_ACADEMY_MCP_URL`, can override it independently
+of the catalog. HTTPS is required except for loopback development. Disconnect
+before changing endpoints.
 
 ## Publish or contribute
 

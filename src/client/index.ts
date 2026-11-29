@@ -6,6 +6,8 @@ import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import { CatalogError, PLUGIN_ID, parseCatalog, type Catalog } from '../catalog.ts'
 import { PluginIndexesController } from './controller.ts'
+import { fetchHost } from './api.ts'
+import { McpConnectionController } from './mcp.ts'
 import { indexRegistry } from './registry.ts'
 import { PluginIndexesTab } from './PluginIndexesTab.tsx'
 import { CatalogSettings } from './CatalogSettings.tsx'
@@ -22,7 +24,7 @@ export const inject = ['slots', 'locale', 'remote', 'configForms']
 declare const __DSH_PLUGIN_ACADEMY_CSS__: string
 
 async function readJson(path: 'catalog' | 'status', signal: AbortSignal): Promise<unknown> {
-  const response = await fetch(new URL(`api/dsh-plugin-academy/${path}`, document.baseURI), {
+  const response = await fetchHost(`api/dsh-plugin-academy/${path}`, {
     signal, credentials: 'same-origin', cache: 'no-store',
   })
   if (!response.ok) {
@@ -64,6 +66,11 @@ export function apply(ctx: Context): void {
   }, 'dsh-plugin-academy: styles')
   ctx.effect(() => ctx.locale.register('dshPluginAcademy', { en, zh }), 'dsh-plugin-academy: dictionary')
   const controller = new PluginIndexesController(readCatalog)
+  const mcp = new McpConnectionController()
+  ctx.effect(() => {
+    void mcp.completeFromLocation()
+    return () => mcp.dispose()
+  }, 'dsh-plugin-academy: MCP sign-in callback')
   const catalogForm = ctx.configForms.get<Record<string, unknown>>(PLUGIN_ID)
   ctx.effect(() => () => controller.dispose(), 'dsh-plugin-academy: controller')
   ctx.effect(() => {
@@ -88,12 +95,14 @@ export function apply(ctx: Context): void {
     scope.effect(() => scope.remote.$on('plugin-market/changed', reloadIfStarted), 'dsh-plugin-academy: source changes')
     scope.effect(() => scope.remote.$on('plugin-manager/changed', reloadIfStarted), 'dsh-plugin-academy: registry availability')
   })
-  ctx.on('connection/reset', () => { void controller.reset() })
+  ctx.on('connection/reset', () => { void controller.reset(); mcp.face.loadMcp() })
   const face = controller.face(text => ctx.locale.resolveText(text), () => ctx.locale.getSnapshot().active)
   const t = ctx.locale.bind('dshPluginAcademy')
   ctx.slots.inject('plugins.tab', () => ctx.slots.register({
     name: 'plugins.tab', id: 'plugin-indexes', order: 100,
-    label: () => t('title'), locale: 'dshPluginAcademy', inject: () => ({ ...face, catalogForm }),
+    label: () => t('title'), locale: 'dshPluginAcademy', inject: () => ({
+      ...face, ...mcp.face, hooks: { ...face.hooks, ...mcp.face.hooks }, catalogForm,
+    }),
   }, PluginIndexesTab))
   ctx.slots.inject('plugins.row.config', () => ctx.slots.register({
     name: 'plugins.row.config', key: `@plugin-academy/dsh-plugin-academy#${PLUGIN_ID}`,

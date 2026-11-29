@@ -3,5 +3,5 @@
   "compilerOptions": {
     "tsBuildInfoFile": "./lib/host.tsbuildinfo"
   },
-  "include": ["src/index.ts", "src/catalog.ts"]
+  "include": ["src/index.ts", "src/catalog.ts", "src/mcp.ts", "src/mcp-types.ts"]
 }

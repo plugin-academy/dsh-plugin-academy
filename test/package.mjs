@@ -13,7 +13,7 @@ test('emits a lazy Harness factory with shared runtime imports', async () => {
     readFile(new URL('../package.json', import.meta.url), 'utf8').then(JSON.parse),
   ])
   const icon = await readFile(new URL(`../${manifest.icon}`, import.meta.url))
-  assert.ok(source.includes(`data:image/svg+xml;base64,${icon.toString('base64')}`), 'The tab uses the packaged plugin icon.')
+  assert.ok(source.includes(`data:image/svg+xml;base64,${icon.toString('base64')}`), 'The tab uses the packaged SVG logo with the correct MIME type.')
   runInNewContext(source, { window: { __ModuleLoader__: { load: value => { registration = value } } } })
   assert.equal(registration.id, '@plugin-academy/dsh-plugin-academy')
   const imports = []
@@ -54,7 +54,10 @@ test('registers the Plugin Academy tab with the shared profile form and its own 
     head: { appendChild(element) { styles.push(element) } },
   }
   const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
-  runInNewContext(source, { window: { __ModuleLoader__: { load: value => { registration = value } } }, document })
+  runInNewContext(source, {
+    window: { location: { href: 'https://harness.example/' }, history: {}, __ModuleLoader__: { load: value => { registration = value } } },
+    document, URL,
+  })
   assert.deepEqual(styles, [existing])
   const entry = registration.factory(specifier => {
     if (specifier !== '@deepseek-ai/dsh-client-store') return {}
@@ -103,7 +106,7 @@ test('registers the Plugin Academy tab with the shared profile form and its own 
   assert.equal(tabs[0].options.label(), 'Plugin Academy')
   assert.equal(tabs[0].options.locale, 'dshPluginAcademy')
   assert.equal(tabs[0].component.name, 'PluginIndexesTab')
-  assert.deepEqual(Object.keys(tabs[0].options.inject().hooks), ['pluginIndexes'])
+  assert.deepEqual(Object.keys(tabs[0].options.inject().hooks), ['pluginIndexes', 'academyMcp'])
   assert.equal(tabs[0].options.inject().catalogForm, catalogForm)
   assert.equal(observed, true)
   const configs = registrations.filter(value => value.options.name === 'plugins.row.config')

@@ -46,6 +46,8 @@
 
 .dsh-plugin-academy-mark {
   flex: none;
+  border-radius: 14px;
+  object-fit: contain;
 }
 
 .dsh-plugin-academy-hero h2 {
@@ -60,6 +62,148 @@
   font-weight: 700;
   letter-spacing: .08em;
   text-transform: uppercase;
+}
+
+.dsh-plugin-academy a.dsh-plugin-academy-link-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: 7px 14px;
+  border: 1px solid var(--dsw-alias-button-primary-fill);
+  border-radius: var(--dsw-radius-md, 8px);
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dsh-plugin-academy a.dsh-plugin-academy-link-button[data-variant="outline"] {
+  border-color: var(--index-border);
+  background: var(--index-surface);
+  color: var(--dsw-alias-label-primary);
+}
+
+.dsh-plugin-academy-link-button:hover {
+  filter: brightness(1.08);
+}
+
+.dsh-plugin-academy-learning {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  padding: clamp(16px, 3%, 24px);
+  border: 1px solid color-mix(in srgb, var(--index-accent) 30%, var(--index-border));
+  border-radius: 16px;
+  background: var(--index-surface);
+}
+
+.dsh-plugin-academy-learning h3 {
+  margin-block-start: 4px;
+  font-size: 21px;
+}
+
+.dsh-plugin-academy-connection-badge {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid var(--index-border);
+  border-radius: 999px;
+  color: var(--index-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dsh-plugin-academy-connection-badge[data-state="connected"] {
+  border-color: color-mix(in srgb, var(--index-accent) 24%, var(--index-border));
+  background: color-mix(in srgb, var(--index-accent) 10%, var(--index-surface));
+  color: var(--index-accent);
+}
+
+.dsh-plugin-academy-connection-badge[data-state="error"] {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.dsh-plugin-academy-connection-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block: 12px;
+  border-block: 1px solid var(--index-border);
+  font-size: 13px;
+}
+
+.dsh-plugin-academy-connection-bar > .dsh-plugin-academy-main {
+  flex-basis: 16rem;
+}
+
+.dsh-plugin-academy-sign-in {
+  display: inline-block;
+  padding-block: 6px;
+  font-weight: 600;
+}
+
+.dsh-plugin-academy-learning-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dsh-plugin-academy-learning-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--index-border);
+  border-radius: var(--dsw-radius-lg, 12px);
+  background: color-mix(in srgb, var(--index-accent) 4%, var(--index-surface));
+}
+
+.dsh-plugin-academy-learning-card h5 {
+  font-size: 15px;
+}
+
+.dsh-plugin-academy-prompt {
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid color-mix(in srgb, var(--index-accent) 35%, var(--index-border));
+  font-size: 13px;
+}
+
+.dsh-plugin-academy-learning-card button {
+  align-self: flex-start;
+  margin-block-start: auto;
+}
+
+.dsh-plugin-academy-learning-footer {
+  display: grid;
+  gap: 8px;
+  padding-block-start: 12px;
+  border-top: 1px solid var(--index-border);
+}
+
+.dsh-plugin-academy-tool-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.dsh-plugin-academy-tool-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.dsh-plugin-academy-tool-list code {
+  overflow-wrap: anywhere;
 }
 
 .dsh-plugin-academy-muted,

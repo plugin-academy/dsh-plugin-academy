@@ -10,9 +10,11 @@ import { CatalogSettingsDialog, type CatalogForm } from './CatalogSettings.tsx'
 import { collectionIds, groupCollections } from './collections.ts'
 import type { PluginIndexesFace, PluginIndexesState } from './controller.ts'
 import { PreviewError, readIndexPreview } from './preview.ts'
+import { McpConnectionPanel } from './McpConnectionPanel.tsx'
+import type { McpFace } from './mcp.ts'
 
 type Localized = PropsLocale<'dshPluginAcademy'>
-type Props = PropsRuntime<'plugins.tab'> & Localized & InjectFace<PluginIndexesFace & { catalogForm: CatalogForm }>
+type Props = PropsRuntime<'plugins.tab'> & Localized & InjectFace<PluginIndexesFace & McpFace & { catalogForm: CatalogForm }>
 
 declare const __DSH_PLUGIN_ACADEMY_ICON__: string
 
@@ -33,8 +35,8 @@ function searchText(source: IndexSource): string {
   ].join(' '))
 }
 
-function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
-  return <a href={href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{children}</a>
+function ExternalLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
+  return <a href={href} className={className} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{children}</a>
 }
 
 export function PluginIndexesTab(props: Props) {
@@ -71,7 +73,7 @@ export function PluginIndexesTab(props: Props) {
     <section className="dsh-plugin-academy" aria-labelledby={`${id}-title`}>
       <header className="dsh-plugin-academy-hero">
         <div className="dsh-plugin-academy-intro">
-          <img className="dsh-plugin-academy-mark" src={__DSH_PLUGIN_ACADEMY_ICON__} alt="" width={44} height={44} />
+          <img className="dsh-plugin-academy-mark" src={__DSH_PLUGIN_ACADEMY_ICON__} alt="" width={60} height={60} />
           <div className="dsh-plugin-academy-main">
             <p className="dsh-plugin-academy-eyebrow">{t('eyebrow')}</p>
             <h2 id={`${id}-title`}>{t('title')}</h2>
@@ -79,12 +81,14 @@ export function PluginIndexesTab(props: Props) {
           </div>
         </div>
         <div className="dsh-plugin-academy-actions">
-          <Button variant="outline" icon={<IconSettingsOutlineRegular size={16} aria-hidden="true" />}
-            aria-haspopup="dialog" onClick={openSettings}>{t('configure')}</Button>
-          <Button variant="primary" icon={<IconPlusOutlineRegular size={16} aria-hidden="true" />}
-            aria-haspopup="dialog" disabled={!canEdit} onClick={() => setDialog('custom')}>{t('addByUrl')}</Button>
+          <ExternalLink href="https://plugin.academy/learn/" className="dsh-plugin-academy-link-button">
+            {t('browseLessons')}
+          </ExternalLink>
+          <a href={`#${id}-browse`} className="dsh-plugin-academy-link-button" data-variant="outline">{t('browseCatalog')}</a>
         </div>
       </header>
+
+      <McpConnectionPanel {...props} />
 
       <div className="dsh-plugin-academy-feedback" role="status" aria-live="polite">
         {state.indexesStatus === 'unavailable' ? <p className="dsh-plugin-academy-notice">{t('unavailable')}</p> : null}
@@ -113,20 +117,27 @@ export function PluginIndexesTab(props: Props) {
         <div className="dsh-plugin-academy-section-head">
           <div>
             <h3 id={`${id}-browse`} ref={browseHeading} tabIndex={-1}>{t('browseCatalog')}</h3>
+            <p className="dsh-plugin-academy-muted">{t('catalogDescription')}</p>
             <p className="dsh-plugin-academy-muted" role="status">
               {state.catalog === null ? null : t('results', {
                 count: formats.number.format(matchCount), total: formats.number.format(sources.length),
               })}
             </p>
           </div>
-          {state.catalogStatus === 'disabled' ? null : (
-            <Button variant="outline" size="sm" icon={loadingCatalog
-              ? <span className="dsh-plugin-academy-spinner" aria-hidden="true" />
-              : <IconRefreshOutlineRegular size={16} aria-hidden="true" />}
-            onClick={props.reloadCatalog} disabled={loadingCatalog}>
-              {loadingCatalog ? t('refreshing') : t('refresh')}
-            </Button>
-          )}
+          <div className="dsh-plugin-academy-actions">
+            <Button variant="outline" size="sm" icon={<IconSettingsOutlineRegular size={16} aria-hidden="true" />}
+              aria-haspopup="dialog" onClick={openSettings}>{t('configure')}</Button>
+            <Button variant="primary" size="sm" icon={<IconPlusOutlineRegular size={16} aria-hidden="true" />}
+              aria-haspopup="dialog" disabled={!canEdit} onClick={() => setDialog('custom')}>{t('addByUrl')}</Button>
+            {state.catalogStatus === 'disabled' ? null : (
+              <Button variant="outline" size="sm" icon={loadingCatalog
+                ? <span className="dsh-plugin-academy-spinner" aria-hidden="true" />
+                : <IconRefreshOutlineRegular size={16} aria-hidden="true" />}
+              onClick={props.reloadCatalog} disabled={loadingCatalog}>
+                {loadingCatalog ? t('refreshing') : t('refresh')}
+              </Button>
+            )}
+          </div>
         </div>
         {sources.length === 0 ? null : (
           <Input type="search" name="indexSearch" value={query} autoComplete="off" spellCheck={false}

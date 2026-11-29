@@ -13,8 +13,9 @@ const baseline = new Set([
 const bundled = new Set(['@deepseek-ai/dsh-plugin-market-index', 'semver'])
 const require = createRequire(import.meta.url)
 const validator = require.resolve('@deepseek-ai/dsh-plugin-market-index/package.json')
+const mcpAdapter = require.resolve('@deepseek-ai/dsh-mcp-client/package.json')
 const semver = createRequire(validator).resolve('semver/package.json')
-const notices = await Promise.all([validator, semver].map(async path => {
+const notices = await Promise.all([validator, semver, mcpAdapter].map(async path => {
   const { name, version } = JSON.parse(await readFile(path, 'utf8'))
   const license = await readFile(join(dirname(path), 'LICENSE'), 'utf8')
   return `${name} ${version}\n\n${license.trimEnd()}`
@@ -26,6 +27,14 @@ await Promise.all([
     entryPoints: ['src/index.ts'], outfile: 'lib/index.js',
     bundle: true, packages: 'external', platform: 'node', format: 'esm', target: 'node22',
     sourcemap: true,
+    plugins: [{
+      name: 'harness-mcp-tool-adapter',
+      setup(builder) {
+        builder.onResolve({ filter: /^@deepseek-ai\/dsh-mcp-client$/ }, () => ({
+          path: require.resolve('@deepseek-ai/dsh-mcp-client/src/tools.ts'),
+        }))
+      },
+    }],
   }),
   build({
     entryPoints: ['src/client/index.ts'], outfile: 'lib/client.js',

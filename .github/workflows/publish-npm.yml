@@ -77,4 +77,4 @@ jobs:
       - name: Publish the verified tarball to npm
         env:
           RELEASE_VERSION: ${{ inputs.version }}
-        run: npm publish "$RUNNER_TEMP/npm/plugin-academy-dsh-plugin-academy-$RELEASE_VERSION.tgz" --registry=https://registry.npmjs.org --access=public --ignore-scripts
+        run: npm publish "$RUNNER_TEMP/npm/plugin-academy-dsh-plugin-academy-$RELEASE_VERSION.tgz" --registry=https://registry.npmjs.org --access=public --ignore-scripts --loglevel=verbose
